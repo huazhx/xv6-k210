@@ -5,74 +5,74 @@
 	.section	.rodata.str1.8,"aMS",@progbits,1
 	.align	3
 .LC0:
-	.string	"init: starting sh\n"
-	.align	3
-.LC1:
-	.string	"init: fork failed\n"
-	.align	3
-.LC2:
-	.string	"getpid"
-	.align	3
-.LC3:
-	.string	"init: wait returned an error\n"
+	.string	"init: wait %d, get %d\n"
 	.section	.text.startup,"ax",@progbits
 	.align	1
 	.globl	main
 	.type	main, @function
 main:
-	addi	sp,sp,-16
+	addi	sp,sp,-64
 	li	a2,0
 	li	a1,1
 	li	a0,2
-	sd	ra,8(sp)
-	sd	s0,0(sp)
+	sd	ra,56(sp)
+	sd	s0,48(sp)
+	sd	s1,40(sp)
+	sd	s2,32(sp)
+	sd	s3,24(sp)
+	sd	s4,16(sp)
 	call	dev@plt
 	li	a0,0
 	call	dup@plt
 	li	a0,0
 	call	dup@plt
-	lla	a0,.LC0
-	call	printf@plt
-	call	fork@plt
-	bge	a0,zero,.L2
-	lla	a0,.LC1
-.L10:
-	call	printf@plt
-	j	.L8
-.L2:
-	mv	s0,a0
-	bne	a0,zero,.L3
-	lla	a1,.LANCHOR0
-	lla	a0,.LC2
-	call	exec@plt
-.L8:
-	li	a0,1
-.L9:
-	call	exit@plt
+	lla	s0,.LANCHOR0
+	lla	s1,.LANCHOR0+16
+	lla	s4,.LANCHOR1
+	addi	s3,sp,12
+	lla	s2,.LC0
 .L3:
-	li	a0,0
+	call	fork@plt
+	bne	a0,zero,.L2
+	ld	a0,0(s0)
+	mv	a1,s4
+	call	exec@plt
+.L2:
+	mv	a0,s3
 	call	wait@plt
-	beq	s0,a0,.L4
-	bge	a0,zero,.L3
-	lla	a0,.LC3
-	j	.L10
-.L4:
+	lw	a2,12(sp)
+	mv	a1,a0
+	addi	s0,s0,8
+	mv	a0,s2
+	call	printf@plt
+	bne	s0,s1,.L3
 	call	shutdown@plt
 	li	a0,0
-	j	.L9
+	call	exit@plt
 	.size	main, .-main
-	.globl	argv
+	.globl	name
 	.section	.rodata.str1.8
 	.align	3
-.LC4:
-	.string	"sh"
+.LC1:
+	.string	"getpid"
+	.align	3
+.LC2:
+	.string	"getcwd"
+	.globl	argv
+	.bss
+	.align	3
+	.set	.LANCHOR1,. + 0
+	.type	argv, @object
+	.size	argv, 8
+argv:
+	.zero	8
 	.section	.data.rel.local,"aw"
 	.align	3
 	.set	.LANCHOR0,. + 0
-	.type	argv, @object
-	.size	argv, 16
-argv:
-	.dword	.LC4
-	.dword	0
+	.type	name, @object
+	.size	name, 16
+name:
+	.dword	.LC1
+	.dword	.LC2
 	.ident	"GCC: (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0"
 	.section	.note.GNU-stack,"",@progbits

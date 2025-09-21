@@ -34,6 +34,7 @@ int trace(int mask);
 int sysinfo(struct sysinfo *);
 int rename(char *old, char *new);
 
+// custom system calls
 int shutdown(void); // call sbi_shutdown
 void stat_syscall(void);    // stat syscall count
 

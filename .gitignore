@@ -17,3 +17,5 @@ kernel/include/*.example.h
 target/*
 kernel-qemu
 sbi-qemu
+.vscode/*
+run.sh

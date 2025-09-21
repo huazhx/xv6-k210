@@ -6,47 +6,31 @@
 #include "kernel/include/fcntl.h"
 #include "xv6-user/user.h"
 
-char *argv[] = { "sh", 0 };
+char *argv[] = {0};
+char *name[] = {"getpid", "getcwd"};
 
-int
-main(void)
+int main(void)
 {
-  int pid, wpid;
+  int pid, wpid, status;
 
-  // if(open("console", O_RDWR) < 0){
-  //   mknod("console", CONSOLE, 0);
-  //   open("console", O_RDWR);
-  // }
   dev(O_RDWR, CONSOLE, 0);
-  dup(0);  // stdout
-  dup(0);  // stderr
+  dup(0); // stdout
+  dup(0); // stderr
 
-  for(int i = 0; i < 1; i++){
+  int num = sizeof(name) / sizeof(name[0]);
+
+  for (int i = 0; i < num; i++)
+  {
     pid = fork();
-    if(pid < 0){
-      printf("init: fork failed\n");
-      exit(1);
+ 
+    if (pid == 0)
+    {
+      exec(name[i], argv);
     }
-    if(pid == 0){
-      exec("getpid", argv);
-      exit(1);
-    }
-
-    for(;;){
-      // this call to wait() returns if the shell exits,
-      // or if a parentless process exits.
-      wpid = wait((int *) 0);
-      if(wpid == pid){
-        // the shell exited; restart it.
-        break;
-      } else if(wpid < 0){
-        printf("init: wait returned an error\n");
-        exit(1);
-      } else {
-        // it was a parentless process; do nothing.
-      }
-    }
+    wpid = wait(&status);
+    printf("init: wait %d, get %d\n", wpid, status);
   }
+
   shutdown();
   exit(0);
 }
