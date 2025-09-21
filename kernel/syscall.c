@@ -118,6 +118,8 @@ extern uint64 sys_sysinfo(void);
 extern uint64 sys_rename(void);
 
 // customed syscalls
+extern uint64 sys_cus_uname(void);
+extern uint64 sys_cus_times(void);
 extern uint64 sys_cus_getcwd(void);
 extern uint64 sys_shutdown(void);
 extern uint64 sys_stat_syscall(void);
@@ -150,6 +152,8 @@ static uint64 (*syscalls[])(void) = {
   [SYS_sysinfo]     sys_sysinfo,
   [SYS_rename]      sys_rename,
   // Customed syscalls
+  [SYS_cus_uname]  sys_cus_uname,
+  [SYS_cus_times]  sys_cus_times,
   [SYS_cus_getcwd]  sys_cus_getcwd,
   [SYS_shutdown]    sys_shutdown,
   [SYS_stat_syscall]  sys_stat_syscall, 
@@ -183,6 +187,8 @@ static char *sysnames[] = {
   [SYS_sysinfo]     "sysinfo",
   [SYS_rename]      "rename",
   // Customed syscalls
+  [SYS_cus_uname]  "cus_uname",
+  [SYS_cus_times]  "cus_times",
   [SYS_cus_getcwd]  "cus_getcwd",
   [SYS_shutdown]    "shutdown",
   [SYS_stat_syscall] "stat_syscall",

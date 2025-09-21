@@ -7,11 +7,11 @@
 #include "xv6-user/user.h"
 
 char *argv[] = {0};
-char *name[] = {"getpid", "getcwd"};
+char *name[] = {"getpid", "getcwd", "write", "times", "uname"};
 
 int main(void)
 {
-  int pid, wpid, status;
+  int pid, status;
 
   dev(O_RDWR, CONSOLE, 0);
   dup(0); // stdout
@@ -27,8 +27,7 @@ int main(void)
     {
       exec(name[i], argv);
     }
-    wpid = wait(&status);
-    printf("init: wait %d, get %d\n", wpid, status);
+    wait(&status);
   }
 
   shutdown();

@@ -32,5 +32,7 @@
 #define SYS_shutdown    27
 #define SYS_stat_syscall    28
 #define SYS_cus_getcwd  17
+#define SYS_cus_times   153
+#define SYS_cus_uname   160
 
 #endif
