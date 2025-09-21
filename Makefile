@@ -204,8 +204,8 @@ UPROGS=\
 	$U/_usertests\
 	$U/_strace\
 	$U/_mv\
-	$U/_sysinfo\
-	$U/_test_stat_syscall\
+# 	$U/_sysinfo\
+# 	$U/_test_stat_syscall\
 
 	# $U/_forktest\
 	# $U/_ln\
@@ -231,7 +231,7 @@ fs: $(UPROGS)
 	@for file in $$( ls $U/_* ); do \
 		cp $$file $(dst)/$${file#$U/_};\
 		cp $$file $(dst)/bin/$${file#$U/_}; done
-	@cp -r riscv64 $(dst)/
+	@cp -r riscv64/* $(dst)/
 	@umount $(dst)
 
 # Write mounted sdcard
@@ -258,3 +258,11 @@ all: build
 	@cp ./bootloader/SBI/sbi-qemu ./sbi-qemu
 	@cp ./target/kernel ./kernel-qemu
 
+dump: all
+	$(CC) -Os -ffreestanding -fno-common -nostdlib -mno-relax -I. -Ikernel -S $U/init.c -o $U/init.s
+	$(CC) -Os -s -fno-unroll-loops -fmerge-all-constants -ffreestanding -fno-common -nostdlib -mno-relax -I. -Ikernel -c $U/init.c -o $U/init.o
+	$(LD) $(LDFLAGS) -N -e main -Ttext 0 -o $U/_init $U/init.o $U/usys.o $U/printf.o
+	$(OBJCOPY) -S -O binary $U/_init oo
+	$(OBJDUMP) -S $U/_init > $U/init.asm
+	od -v -t x1 -An oo | sed -E 's/ (.{2})/0x\1,/g' > kernel/include/initcode.h
+	rm oo
