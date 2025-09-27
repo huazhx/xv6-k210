@@ -35,6 +35,7 @@ int sysinfo(struct sysinfo *);
 int rename(char *old, char *new);
 
 // custom system calls
+int cus_fstat(int fd, struct kstat *); // similar to fstat, but use kstat
 int shutdown(void); // call sbi_shutdown
 void stat_syscall(void);    // stat syscall count
 

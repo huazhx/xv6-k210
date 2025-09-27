@@ -109,7 +109,7 @@ sys_cus_uname(void)
   strncpy(name.sysname, "xv6-k210", sizeof(name.sysname));
   strncpy(name.nodename, "k210-board", sizeof(name.nodename));
   strncpy(name.release, "0.1", sizeof(name.release));
-  strncpy(name.version, "2024-06", sizeof(name.version));
+  strncpy(name.version, "Unkown", sizeof(name.version));
   strncpy(name.machine, "riscv64", sizeof(name.machine));
   strncpy(name.domainname, "localdomain", sizeof(name.domainname));
 
@@ -120,3 +120,42 @@ sys_cus_uname(void)
 
   return 0;
 }
+
+uint64
+sys_cus_brk(void)
+{
+  uint64 end_addr;
+  uint64 cur_addr = myproc()->sz;
+  int delta;
+
+  if(argaddr(0, &end_addr) < 0)
+    return -1;
+
+  if(end_addr == 0)
+    return cur_addr;
+
+  /* sanity checks:
+     - end_addr must not be below current data/heap start (if you have one),
+     - end_addr must be <= MAX_USER_ADDR (e.g., TRAMPOLINE or PHYSTOP),
+     - compute signed delta carefully.
+  */
+  if(end_addr < cur_addr){
+    /* shrinking: compute negative delta as signed int */
+    delta = (int)(end_addr - cur_addr); /* careful: ensure no truncation */
+  } else {
+    uint64 udelta = end_addr - cur_addr;
+    if(udelta > CUS_INT_MAX) /* or other reasonable guard */
+      return -1;
+    delta = (int)udelta;
+  }
+
+  if(growproc(delta) < 0)
+    return -1;
+
+  return 0;
+}
+
+/*
+* TODO:
+* 1. implement sys_cus_mmap in include/sysfile.c
+*/

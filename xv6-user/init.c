@@ -7,7 +7,9 @@
 #include "xv6-user/user.h"
 
 char *argv[] = {0};
-char *name[] = {"getpid", "getcwd", "write", "times", "uname"};
+char *name[] = {"getpid", "getcwd", "write", "times", "uname", \
+                "brk", "mmap", "munmap" \
+               };
 
 int main(void)
 {

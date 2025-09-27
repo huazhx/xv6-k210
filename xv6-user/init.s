@@ -22,7 +22,7 @@ main:
 	li	a0,0
 	call	dup@plt
 	lla	s0,.LANCHOR0
-	lla	s1,.LANCHOR0+40
+	lla	s1,.LANCHOR0+64
 	lla	s3,.LANCHOR1
 	addi	s2,sp,12
 .L3:
@@ -57,6 +57,15 @@ main:
 	.align	3
 .LC4:
 	.string	"uname"
+	.align	3
+.LC5:
+	.string	"brk"
+	.align	3
+.LC6:
+	.string	"mmap"
+	.align	3
+.LC7:
+	.string	"munmap"
 	.globl	argv
 	.bss
 	.align	3
@@ -69,12 +78,15 @@ argv:
 	.align	3
 	.set	.LANCHOR0,. + 0
 	.type	name, @object
-	.size	name, 40
+	.size	name, 64
 name:
 	.dword	.LC0
 	.dword	.LC1
 	.dword	.LC2
 	.dword	.LC3
 	.dword	.LC4
+	.dword	.LC5
+	.dword	.LC6
+	.dword	.LC7
 	.ident	"GCC: (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0"
 	.section	.note.GNU-stack,"",@progbits
