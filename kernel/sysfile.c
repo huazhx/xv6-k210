@@ -685,26 +685,23 @@ sys_cus_fstat(void)
   struct file *f;
   int fd;
   uint64 addr;
-  if (argfd(0, &fd, &f) < 0)
+  if(argfd(0,&fd,&f)<0)
     return -1;
-  if (argaddr(1, &addr) < 0)
+  if(argaddr(1,&addr)<0)
     return -1;
-
-  struct dirent *dp = f->ep;
-  struct kstat kst;
-  memset(&kst, 0, sizeof(kst));
+  
+  struct dirent *dp=f->ep;
+  struct kstat k;
+  memset(&k,0,sizeof(k));
   elock(dp);
-  kst.st_dev = dp->dev;
-  kst.st_size = dp->file_size;
-  // FAT32 does not use traditional inodes; use first_clus as unique identifier
-  kst.st_ino = dp->first_clus;
-  // k.st_mode
-  kst.st_nlink = dp->ref;
-  // FAT32 does not store POSIX timestamps; set to 1 as a placeholder.
-  kst.st_mtime_sec = 1;
-  kst.st_atime_sec = 1;
+  k.st_dev=dp->dev;
+  k.st_size=dp->file_size;
+  k.st_ino=dp->first_clus;
+  k.st_nlink=dp->ref;
+  k.st_mtime_sec=1;
+  k.st_atime_sec=1;
+  k.st_ctime_sec=1;
   eunlock(dp);
-  if (copyout2(addr, (char *)&kst, sizeof(kst)) < 0)
-    return -1;
-  return 0; // success
+  copyout2(addr,(char *)&k,sizeof(k));
+  return 0;
 }
