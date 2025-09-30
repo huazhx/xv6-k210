@@ -62,10 +62,10 @@ main:
 	.string	"brk"
 	.align	3
 .LC6:
-	.string	"mmap"
+	.string	"munmap"
 	.align	3
 .LC7:
-	.string	"munmap"
+	.string	"mmap"
 	.globl	argv
 	.bss
 	.align	3
