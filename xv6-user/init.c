@@ -8,7 +8,7 @@
 
 char *argv[] = {0};
 char *name[] = {"getpid", "getcwd", "write", "times", "uname", \
-                "brk", "mmap", "munmap" \
+                "brk", "munmap", "mmap" \
                };
 
 int main(void)
